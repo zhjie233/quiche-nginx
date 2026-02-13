@@ -227,6 +227,7 @@ fn on_packet_acked(
         return;
     }
 
+    /*
     // Detecting spurious congestion events.
     // <https://tools.ietf.org/id/draft-ietf-tcpm-rfc8312bis-00.html#section-4.9>
     //
@@ -246,6 +247,17 @@ fn on_packet_acked(
             if did_rollback {
                 return;
             }
+        }
+    }
+    */
+
+    // My implementation of spurious congestion detection.
+    // ref: RFC 9438, section 4.9.2. Spurious Fast Retransmits
+    if r.lost_spurious_count > 0 {
+        let did_rollback = rollback(r);
+
+        if did_rollback {
+            r.lost_spurious_count = 0;
         }
     }
 
